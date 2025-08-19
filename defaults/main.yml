@@ -1,0 +1,20 @@
+---
+
+# Define registry information per user
+container_registry_credentials: {}
+#  podman:
+#    - registry: docker.io
+#      auth: !vault |
+#        $ANSIBLE_VAULT;1.1;AES256
+#        SNIPSNIP
+#    - registry: ghcr.io
+#      auth: Token
+
+# Users for which the podman functionality (e.g. podman-socket) will be enabled
+podman_users: []
+
+# Install the podman-docker package
+podman_install_podman_docker: false
+
+# Install the podman-compose package
+podman_install_compose: false

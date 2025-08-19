@@ -1,0 +1,40 @@
+---
+
+- name: Install podman packages
+  ansible.builtin.package:
+    name: "{{ _podman_packages }}"
+    state: present
+
+- name: Install podman-docker package
+  ansible.builtin.package:
+    name: "podman-docker"
+    state: present
+  when: podman_install_podman_docker
+
+- name: Install podman-compose packages
+  ansible.builtin.package:
+    name: "{{ _podman_compose_packages }}"
+    state: present
+  when: podman_install_compose
+
+- name: Ensure DOCKER_HOST is set
+  ansible.builtin.copy:
+    content: "export DOCKER_HOST=unix:///run/user/$UID/podman/podman.sock"
+    dest: /etc/profile.d/podman-env.sh
+    mode: "0644"
+    owner: root
+    group: root
+
+- name: Setup podman for users
+  ansible.builtin.include_tasks: setup-podman-user.yml
+  loop: "{{ _podman_users }}"
+  loop_control:
+    loop_var: _username
+
+- name: Setup container registry credentials
+  ansible.builtin.include_tasks: setup-registry-credentials.yml
+  loop: "{{ container_registry_credentials | dict2items }}"
+  vars:
+    _user: "{{ item.key }}"
+    _user_home: "{{ getent_passwd[_user][4] }}"
+    _registries: "{{ item.value }}"

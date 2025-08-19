@@ -1,0 +1,9 @@
+---
+
+_podman_packages:
+  - podman
+
+_podman_compose_packages:
+  - podman-compose
+
+_podman_users: "{{ lookup('community.general.merge_variables', '__podman_users', initial_value=podman_users, pattern_type='suffix') }}"

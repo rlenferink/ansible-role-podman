@@ -1,0 +1,56 @@
+---
+
+- name: "({{ _username }}) Get user info"
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ _username }}"
+
+- name: "({{ _username }}) Ensure container configuration directories exist"
+  ansible.builtin.file:
+    path: "{{ _full_dir_path }}"
+    state: directory
+    mode: "0700"
+    owner: "{{ _username }}"
+    group: "{{ _username }}"
+  loop:
+    - ".config"
+    - ".config/containers"
+  loop_control:
+    label: "{{ _full_dir_path }}"
+    loop_var: _dir
+  vars:
+    _full_dir_path: "/home/{{ _username }}/{{ _dir }}"
+
+- name: "({{ _username }}) Ensure container configuration file exists"
+  ansible.builtin.template:
+    src: containers.conf.j2
+    dest: "/home/{{ _username }}/.config/containers/containers.conf"
+    owner: "{{ _username }}"
+    group: "{{ _username }}"
+    mode: "0600"
+
+- name: "({{ _username }}) Ensure the podman socket is enabled"
+  become: true
+  become_user: "{{ _username }}"
+  ansible.builtin.systemd:
+    name: "podman.socket"
+    state: started
+    enabled: true
+    scope: user
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ _uid }}"
+  vars:
+    _uid: "{{ ansible_facts.getent_passwd[_username][1] }}"
+
+- name: "({{ _username }}) Ensure the podman-restart service is enabled"
+  become: true
+  become_user: "{{ _username }}"
+  ansible.builtin.systemd:
+    name: "podman-restart.service"
+    state: started
+    enabled: true
+    scope: user
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ _uid }}"
+  vars:
+    _uid: "{{ ansible_facts.getent_passwd[_username][1] }}"

@@ -1,0 +1,10 @@
+{
+  "auths": {
+{% for _item in _registries %}
+    "{{ _item.registry }}": {
+      "auth": "{{ _item.auth }}",
+      "email": "{{ _item.email | default('') }}"
+    }{{ "," if not loop.last }}
+{% endfor %}
+  }
+}
